@@ -110,7 +110,7 @@ describe('verifyTruepicWebhook', () => {
             body,
             leewayMinutes,
           }),
-        (error: unknown) => {
+        (error) => {
           assert.ok(error instanceof TruepicWebhookVerifierError)
           assert.ok(error instanceof Error)
 

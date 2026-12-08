@@ -14,17 +14,6 @@ export default defineConfig([
   tseslint.configs.recommended,
   node.configs['flat/recommended-module'],
   {
-    files: ['**/*.cjs'],
-    ...node.configs['flat/recommended-script'],
-  },
-  {
-    files: ['**/*.cjs'],
-    rules: {
-      // CommonJS files can only load modules with `require()`.
-      '@typescript-eslint/no-require-imports': 'off',
-    },
-  },
-  {
     rules: {
       // Match `tsc`'s `noUnusedParameters`, which allows a leading underscore.
       '@typescript-eslint/no-unused-vars': [
@@ -34,6 +23,17 @@ export default defineConfig([
       // `tsc` resolves type imports, including `.js` specifiers that map to
       // `.ts` source, which this rule can't follow.
       'n/no-missing-import': ['error', { ignoreTypeImport: true }],
+    },
+  },
+  {
+    files: ['**/*.cjs'],
+    ...node.configs['flat/recommended-script'],
+  },
+  {
+    files: ['**/*.cjs'],
+    rules: {
+      // CommonJS files can only load modules with `require()`.
+      '@typescript-eslint/no-require-imports': 'off',
     },
   },
   prettier,

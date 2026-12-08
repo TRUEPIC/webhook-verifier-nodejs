@@ -1,6 +1,5 @@
-// Compile-time tests of the public types. These never run: `tsc` failing to
-// compile this file IS the failure. They pin the contract so a refactor can't
-// loosen it unnoticed.
+// Compile-time tests of the public types: they never run, and `tsc` failing to
+// compile this file IS the failure.
 import verifyTruepicWebhook, {
   TruepicWebhookVerifierError,
   type VerifyTruepicWebhookOptions,

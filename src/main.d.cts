@@ -1,7 +1,5 @@
-// Types for CommonJS consumers (`import verifyTruepicWebhook = require(...)`),
-// which can't use the ESM declarations under `node16` or `bundler` resolution.
-// Everything is derived from the ESM build, so it can't drift. Copied into
-// `dist/` by `npm run build`.
+// CommonJS types for consumers that can't use the ESM ones (`node16` or
+// `bundler` resolution). Derived from the ESM build, so they can't drift.
 import type {
   default as VerifyTruepicWebhook,
   TruepicWebhookVerifierError as VerifierError,
