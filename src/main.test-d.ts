@@ -4,6 +4,7 @@ import verifyTruepicWebhook, {
   TruepicWebhookVerifierError,
   type VerifyTruepicWebhookOptions,
 } from './main.ts'
+import verifyTruepicWebhookCJS from './main.cjs'
 
 function expectType<T>(_value: T): void {}
 
@@ -77,3 +78,19 @@ try {
     expectType<string>(cause.message)
   }
 }
+
+// The CommonJS types (`main.d.cts`) expose the same function, with the error
+// class and options type on it.
+expectType<true>(verifyTruepicWebhookCJS({ url, secret, header, body }))
+expectType<typeof TruepicWebhookVerifierError>(
+  verifyTruepicWebhookCJS.TruepicWebhookVerifierError,
+)
+expectType<verifyTruepicWebhookCJS.TruepicWebhookVerifierError>(
+  new TruepicWebhookVerifierError('Failed'),
+)
+expectType<verifyTruepicWebhookCJS.VerifyTruepicWebhookOptions>({
+  url,
+  secret,
+  header,
+  body,
+} satisfies VerifyTruepicWebhookOptions)

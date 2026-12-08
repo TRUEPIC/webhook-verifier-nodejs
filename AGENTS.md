@@ -83,8 +83,9 @@ CommonJS compatibility:
   condition (and the top-level `types`, for legacy `node10` resolution) that
   re-exposes the ESM types with `export =`, because TypeScript CommonJS
   consumers under `node16` or `bundler` resolution can't use the ESM
-  declarations. It derives everything from `main.ts` via type-only imports, so
-  `npm run typecheck` fails if they drift.
+  declarations. It derives everything from `main.ts` via type-only imports, and
+  `src/main.test-d.ts` checks its shape, so `npm run typecheck` fails if they
+  drift.
 
 Source must use erasable TypeScript syntax only (`erasableSyntaxOnly`: no enums,
 parameter properties, `import =`/`export =`) so Node can run it directly.

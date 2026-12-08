@@ -33,7 +33,8 @@ as possible.
 npm install @truepic/webhook-verifier
 ```
 
-Node.js 22.13 or newer is required. TypeScript types are included.
+Node.js 22.13 or newer is required. TypeScript types are included and need
+TypeScript 5.3 or newer.
 
 ## Usage
 

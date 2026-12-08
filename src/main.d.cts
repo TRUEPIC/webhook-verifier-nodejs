@@ -1,5 +1,5 @@
 // CommonJS types for consumers that can't use the ESM ones (`node16` or
-// `bundler` resolution). Derived from the ESM build, so they can't drift.
+// `bundler` resolution). Derived from the ESM build; `main.test-d.ts` checks it.
 import type {
   default as VerifyTruepicWebhook,
   TruepicWebhookVerifierError as VerifierError,

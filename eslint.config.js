@@ -14,6 +14,19 @@ export default defineConfig([
   tseslint.configs.recommended,
   node.configs['flat/recommended-module'],
   {
+    settings: {
+      n: {
+        // Only `dist` is published, so map source to its build output for the
+        // `n/no-unpublished-*` rules to check library code.
+        convertPath: [
+          {
+            include: ['src/**/*.ts'],
+            exclude: ['src/**/*.test.ts', 'src/**/*.test-d.ts'],
+            replace: ['^src/(.+)\\.ts$', 'dist/$1.js'],
+          },
+        ],
+      },
+    },
     rules: {
       // Match `tsc`'s `noUnusedParameters`, which allows a leading underscore.
       '@typescript-eslint/no-unused-vars': [
