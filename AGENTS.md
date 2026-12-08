@@ -6,25 +6,34 @@ code in this repository.
 ## Commands
 
 - `npm test` — run the test suite (uses Node's built-in `node --test` runner;
-  tests live next to source as `*.test.js`).
+  tests live next to source as `*.test.ts` and run directly via Node's type
+  stripping, no build needed).
 - `npm test -- --watch` — re-run tests on file change.
 - `npm run test:coverage` — run the suite with coverage, printing a report and
   writing `coverage/lcov.info`. CI collects coverage during the Node 26 matrix
   run, posts the test results and coverage report to the run summary, and
   uploads the report as an artifact. There is no threshold: coverage is
   reported, not enforced.
-- `node --test src/main.test.js` — run a single test file. Add
+- `node --test src/main.test.ts` — run a single test file. Add
   `--test-name-pattern '<regex>'` to filter by test name.
 - `npm run lint` — Prettier format check + ESLint. `npm run lint:format:fix` and
   `npm run lint:quality:fix` apply autofixes.
-- `npm run docs` — generate JSDoc HTML to the (git-ignored) `docs/` directory.
+- `npm run typecheck`: type-check `src/`, including the compile-time type tests
+  in `src/main.test-d.ts` and the CommonJS type shim `src/main.d.cts`.
+- `npm run build`: compile `src/` to the (git-ignored) `dist/` directory, which
+  is what gets published, and copy `src/main.cjs` and `src/main.d.cts`
+  alongside. `prepack` runs it, so `npm publish` always ships a fresh build.
 - `npm run release` — from the `development` branch, Release It! orchestrates
   versioning/tagging. Confirm you are on `development` before running it; the
   command does not enforce the branch. After release, merge `development` →
   `main` (which always reflects the latest release).
 
-CommonJS module (`"main": "./src/main.js"`, no build step). Node `>=22` is
-required.
+ESM-only TypeScript package. Consumers need Node `>=22.13` (`engines.node`);
+development uses the newer version in `.nvmrc` (type stripping needs 22.18+, and
+ESLint and Release It! need newer still).
+
+TypeScript is pinned to `~6.0` because typescript-eslint doesn't support
+TypeScript 7 yet (its peer range is `<6.1`). Revisit when it does.
 
 `.npmrc` sets `strict-allow-scripts`, so an install fails on any dependency with
 an install script that hasn't been reviewed. None has one today, so
@@ -38,8 +47,8 @@ enforced by npm 11.19+ (Node 24 and later); Node 22's npm 10 ignores it with an
 ## Architecture
 
 This is a small published library (`@truepic/webhook-verifier`) that verifies
-Truepic Vision/Lens webhook requests. The whole runtime is `src/main.js` plus
-`src/error.js`; there is no framework or transport — callers pass in the raw
+Truepic Vision/Lens webhook requests. The whole runtime is `src/main.ts` plus
+`src/error.ts`; there is no framework or transport — callers pass in the raw
 request pieces.
 
 The verification pipeline in `verifyTruepicWebhook` runs three steps in order,
@@ -60,12 +69,28 @@ each throwing `TruepicWebhookVerifierError` on failure:
    Express/Fastify examples exist specifically to show how to preserve the raw
    body.
 
-`TruepicWebhookVerifierError` is exported as a named property on the default
-export so callers can `instanceof`-check it. The TypeScript declarations in
-`src/main.d.ts` mirror this CommonJS shape (`export = verifyTruepicWebhook` with
-a `declare namespace` for the error class) and must be kept in sync with
-`main.js` when the public API changes.
+`TruepicWebhookVerifierError` is both a named export and a static property on
+the default export, so callers can `instanceof`-check it either way.
+
+CommonJS compatibility:
+
+- Runtime: `src/main.cjs` is a hand-written CommonJS entry under the `require`
+  export condition that re-exports the ESM default, so `require()` returns the
+  function itself (with the error class attached) in Node and in bundlers like
+  esbuild. Node's `'module.exports'` export interop isn't used because bundlers
+  ignore it. CI's smoke step guards this on every Node version.
+- Types: `src/main.d.cts` is a hand-written shim under the `require` export
+  condition (and the top-level `types`, for legacy `node10` resolution) that
+  re-exposes the ESM types with `export =`, because TypeScript CommonJS
+  consumers under `node16` or `bundler` resolution can't use the ESM
+  declarations. It derives everything from `main.ts` via type-only imports, so
+  `npm run typecheck` fails if they drift.
+
+Source must use erasable TypeScript syntax only (`erasableSyntaxOnly`: no enums,
+parameter properties, `import =`/`export =`) so Node can run it directly.
+Relative imports use `.ts` extensions, which `tsc` rewrites to `.js` in the
+emitted JS.
 
 This package is also positioned as a reference implementation for porting to
-other languages — keep `main.js` heavily commented and explicit about _why_ each
+other languages — keep `main.ts` heavily commented and explicit about _why_ each
 step matters (raw body, constant-time compare, leeway window).

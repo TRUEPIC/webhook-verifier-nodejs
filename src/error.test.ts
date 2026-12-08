@@ -1,7 +1,7 @@
-const assert = require('node:assert/strict')
-const { describe, it } = require('node:test')
-const TruepicWebhookVerifierError = require('./error')
-const verifyTruepicWebhook = require('./main')
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import TruepicWebhookVerifierError from './error.ts'
+import verifyTruepicWebhook from './main.ts'
 
 describe('TruepicWebhookVerifierError', () => {
   const message = 'Signature is not valid'
@@ -25,10 +25,11 @@ describe('TruepicWebhookVerifierError', () => {
   })
 
   it('captures a stack trace pointing at the caller', () => {
-    const error = new TruepicWebhookVerifierError(message)
+    const { stack } = new TruepicWebhookVerifierError(message)
 
-    assert.ok(error.stack.startsWith(`TruepicWebhookVerifierError: ${message}`))
-    assert.match(error.stack, /error\.test\.js/)
+    assert.ok(stack)
+    assert.ok(stack.startsWith(`TruepicWebhookVerifierError: ${message}`))
+    assert.match(stack, /error\.test\.ts/)
   })
 
   it('is exported from the main module', () => {

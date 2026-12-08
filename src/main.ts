@@ -1,5 +1,21 @@
-const { createHmac, timingSafeEqual } = require('node:crypto')
-const TruepicWebhookVerifierError = require('./error')
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import TruepicWebhookVerifierError from './error.ts'
+
+/**
+ * Options for verifying a Truepic webhook.
+ */
+export interface VerifyTruepicWebhookOptions {
+  /** The full URL that received the request and is registered with Truepic. */
+  url: string
+  /** The shared secret that's registered with Truepic. */
+  secret: string
+  /** The value of the `truepic-signature` header from the request. */
+  header: string
+  /** The raw body (unparsed JSON) from the request. */
+  body: string
+  /** The number of minutes allowed between the request being sent and received. Defaults to `5`. */
+  leewayMinutes?: number
+}
 
 /**
  * Parse the `truepic-signature` header into timestamp and signature values.
@@ -11,12 +27,11 @@ const TruepicWebhookVerifierError = require('./error')
  * The `t` value is the timestamp of when the request was sent (in seconds), and
  * the `s` value is the signature of the request.
  *
- * @private
- * @param {string} header The value of the `truepic-signature` header from the request.
- * @throws {TruepicWebhookVerifierError} If parsing fails.
- * @returns {Object} The parsed `timestamp` and `signature` values.
+ * @throws {@link TruepicWebhookVerifierError} If parsing fails.
  */
-function parseHeader(header) {
+function parseHeader(header: string) {
+  // Check the type even though it's declared: JavaScript callers can pass
+  // anything, and a missing header is commonly `undefined`.
   if (typeof header !== 'string' || !header.length) {
     throw new TruepicWebhookVerifierError('Header is missing or empty')
   }
@@ -26,14 +41,13 @@ function parseHeader(header) {
   //     - t=1634066973
   //     - s=6FBEiVZ8EO79dk5XllfnG18b83ZvLt2kdxcE8FJ/BwU
   const parts = header.split(',')
+  const [timestampPart, signaturePart] = parts
 
-  if (parts.length !== 2 || !parts[0].length || !parts[1].length) {
+  if (parts.length !== 2 || !timestampPart || !signaturePart) {
     throw new TruepicWebhookVerifierError(
       'Header cannot be parsed into timestamp and signature',
     )
   }
-
-  const [timestampPart, signaturePart] = parts
 
   // Split the timestamp (`t`) on the first equals (`=`). Splitting on every `=`
   // would risk dropping characters from the value if it ever contained one
@@ -72,14 +86,15 @@ function parseHeader(header) {
  * delayed replay attack. Some leeway is required in case the clocks on either
  * end of the request aren't quite in sync.
  *
- * @private
- * @param {Object} options
- * @param {number} options.timestamp The timestamp parsed from the `truepic-signature` request header.
- * @param {number} options.leewayMinutes The number of minutes allowed between the request being sent and received.
- * @throws {TruepicWebhookVerifierError} If verification fails.
- * @returns {true} If verification succeeds.
+ * @throws {@link TruepicWebhookVerifierError} If verification fails.
  */
-function verifyTimestamp({ timestamp, leewayMinutes }) {
+function verifyTimestamp({
+  timestamp,
+  leewayMinutes,
+}: {
+  timestamp: number
+  leewayMinutes: number
+}) {
   const diff = Math.abs(Date.now() - timestamp * 1000)
   const diffMinutes = Math.ceil(diff / (1000 * 60))
 
@@ -97,17 +112,21 @@ function verifyTimestamp({ timestamp, leewayMinutes }) {
  * authenticity of the sender (Truepic), and the authenticity of the receiver
  * (you).
  *
- * @private
- * @param {Object} options
- * @param {string} options.url The full URL that received the request and is registered with Truepic.
- * @param {string} options.secret The shared secret that's registered with Truepic.
- * @param {string} options.body The raw body (unparsed JSON) from the request.
- * @param {number} options.timestamp The timestamp parsed from the `truepic-signature` request header.
- * @param {string} options.signature The signature parsed from the `truepic-signature` request header.
- * @throws {TruepicWebhookVerifierError} If verification fails.
- * @returns {true} If verification succeeds.
+ * @throws {@link TruepicWebhookVerifierError} If verification fails.
  */
-function verifySignature({ url, secret, body, timestamp, signature }) {
+function verifySignature({
+  url,
+  secret,
+  body,
+  timestamp,
+  signature,
+}: {
+  url: string
+  secret: string
+  body: string
+  timestamp: number
+  signature: string
+}) {
   // Guard the secret before handing it to `createHmac`, which would otherwise
   // throw a raw `TypeError` and break the documented contract that every
   // failure is a `TruepicWebhookVerifierError`.
@@ -145,15 +164,8 @@ function verifySignature({ url, secret, body, timestamp, signature }) {
 /**
  * Verify a webhook from Truepic Vision or Lens.
  *
- * @memberof module:@truepic/webhook-verifier
- * @param {Object} options
- * @param {string} options.url The full URL that received the request and is registered with Truepic.
- * @param {string} options.secret The shared secret that's registered with Truepic.
- * @param {string} options.header The value of the `truepic-signature` header from the request.
- * @param {string} options.body The raw body (unparsed JSON) from the request.
- * @param {number} [options.leewayMinutes=5] The number of minutes allowed between the request being sent and received.
- * @throws {TruepicWebhookVerifierError} If verification fails.
- * @returns {true} If verification succeeds.
+ * @throws {@link TruepicWebhookVerifierError} If verification fails.
+ * @returns `true` if verification succeeds.
  */
 function verifyTruepicWebhook({
   url,
@@ -161,7 +173,7 @@ function verifyTruepicWebhook({
   header,
   body,
   leewayMinutes = 5,
-}) {
+}: VerifyTruepicWebhookOptions): true {
   const { timestamp, signature } = parseHeader(header)
 
   verifyTimestamp({
@@ -180,6 +192,7 @@ function verifyTruepicWebhook({
   return true
 }
 
-/** @module @truepic/webhook-verifier */
-module.exports = verifyTruepicWebhook
-module.exports.TruepicWebhookVerifierError = TruepicWebhookVerifierError
+verifyTruepicWebhook.TruepicWebhookVerifierError = TruepicWebhookVerifierError
+
+export default verifyTruepicWebhook
+export { TruepicWebhookVerifierError }

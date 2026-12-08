@@ -46,6 +46,13 @@ jobs:
       - name: Run typecheck
         if: matrix.is-primary
         run: npm run typecheck
+      - name: Run build
+        run: npm run build
+      # Loads the built package through its own `exports`, as consumers will.
+      - name: Smoke test package entry points
+        run: |
+          node -e "const assert = require('node:assert/strict'); const verify = require('@truepic/webhook-verifier'); assert.equal(typeof verify, 'function'); assert.equal(typeof verify.TruepicWebhookVerifierError, 'function')"
+          node --input-type=module -e "import assert from 'node:assert/strict'; import verify, { TruepicWebhookVerifierError } from '@truepic/webhook-verifier'; assert.equal(verify.TruepicWebhookVerifierError, TruepicWebhookVerifierError)"
       - name: Run tests
         if: ${{ !matrix.is-primary }}
         run: npm test
