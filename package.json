@@ -5,24 +5,37 @@
   "homepage": "https://github.com/TRUEPIC/webhook-verifier-nodejs#readme",
   "bugs": "https://github.com/TRUEPIC/webhook-verifier-nodejs/issues",
   "license": "MIT",
-  "main": "./src/main.js",
-  "types": "./src/main.d.ts",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/main.d.ts",
+        "default": "./dist/main.js"
+      },
+      "require": {
+        "types": "./dist/main.d.cts",
+        "default": "./dist/main.cjs"
+      }
+    }
+  },
+  "main": "./dist/main.cjs",
+  "types": "./dist/main.d.cts",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TRUEPIC/webhook-verifier-nodejs.git"
   },
   "files": [
-    "src",
-    "!src/**/*.test.js",
-    "!src/**/*.test-d.ts"
+    "dist"
   ],
   "scripts": {
-    "docs": "jsdoc src --recurse --destination docs",
+    "build": "tsc -p tsconfig.build.json && node -e \"for (const file of ['main.cjs', 'main.d.cts']) require('node:fs').copyFileSync('src/' + file, 'dist/' + file)\"",
     "lint": "npm run lint:format && npm run lint:quality",
     "lint:format": "prettier --check .",
     "lint:format:fix": "prettier --write .",
     "lint:quality": "eslint .",
     "lint:quality:fix": "eslint --fix .",
+    "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "prepack": "npm run build",
     "pretest:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\"",
     "release": "release-it --only-version",
     "test": "node --test",
@@ -31,17 +44,17 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-n": "^18.6.0",
-    "globals": "^17.15.0",
-    "jsdoc": "^4.0.5",
     "prettier": "3.10.2",
     "release-it": "^21.2.0",
-    "typescript": "^7.0.2"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "publishConfig": {
     "access": "public"

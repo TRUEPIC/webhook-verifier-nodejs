@@ -1,7 +1,10 @@
-// Compile-time tests for `main.d.ts`. These never run — `tsc` failing to
-// compile this file IS the failure. They exist so the declarations can't drift
-// from `main.js` unnoticed.
-import verifyTruepicWebhook = require('./main')
+// Compile-time tests of the public types: they never run, and `tsc` failing to
+// compile this file IS the failure.
+import verifyTruepicWebhook, {
+  TruepicWebhookVerifierError,
+  type VerifyTruepicWebhookOptions,
+} from './main.ts'
+import verifyTruepicWebhookCJS from './main.cjs'
 
 function expectType<T>(_value: T): void {}
 
@@ -53,11 +56,41 @@ verifyTruepicWebhook({ url, secret, header, body, leewayMinutes: '5' })
 // @ts-expect-error Unknown options are rejected.
 verifyTruepicWebhook({ url, secret, header, body, nope: true })
 
+expectType<true>(
+  verifyTruepicWebhook({
+    url,
+    secret,
+    header,
+    body,
+  } satisfies VerifyTruepicWebhookOptions),
+)
+
+// The error class is both a named export and a property of the default export.
+expectType<typeof TruepicWebhookVerifierError>(
+  verifyTruepicWebhook.TruepicWebhookVerifierError,
+)
+
 try {
   verifyTruepicWebhook({ url, secret, header, body })
 } catch (cause) {
-  if (cause instanceof verifyTruepicWebhook.TruepicWebhookVerifierError) {
+  if (cause instanceof TruepicWebhookVerifierError) {
     expectType<'TruepicWebhookVerifierError'>(cause.name)
     expectType<string>(cause.message)
   }
 }
+
+// The CommonJS types (`main.d.cts`) expose the same function, with the error
+// class and options type on it.
+expectType<true>(verifyTruepicWebhookCJS({ url, secret, header, body }))
+expectType<typeof TruepicWebhookVerifierError>(
+  verifyTruepicWebhookCJS.TruepicWebhookVerifierError,
+)
+expectType<verifyTruepicWebhookCJS.TruepicWebhookVerifierError>(
+  new TruepicWebhookVerifierError('Failed'),
+)
+expectType<verifyTruepicWebhookCJS.VerifyTruepicWebhookOptions>({
+  url,
+  secret,
+  header,
+  body,
+} satisfies VerifyTruepicWebhookOptions)

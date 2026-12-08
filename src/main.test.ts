@@ -1,8 +1,6 @@
-const assert = require('node:assert/strict')
-const { describe, it } = require('node:test')
-const verifyTruepicWebhook = require('./main')
-
-const { TruepicWebhookVerifierError } = verifyTruepicWebhook
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import verifyTruepicWebhook, { TruepicWebhookVerifierError } from './main.ts'
 
 describe('verifyTruepicWebhook', () => {
   // Successful values.
@@ -127,6 +125,7 @@ describe('verifyTruepicWebhook', () => {
           verifyTruepicWebhook({
             url,
             secret,
+            // @ts-expect-error JavaScript callers can pass anything.
             header: null,
             body,
             leewayMinutes,
@@ -155,6 +154,7 @@ describe('verifyTruepicWebhook', () => {
           verifyTruepicWebhook({
             url,
             secret,
+            // @ts-expect-error JavaScript callers can pass anything.
             header: ['t=1698259719,s=abc'],
             body,
             leewayMinutes,
@@ -466,6 +466,7 @@ describe('verifyTruepicWebhook', () => {
         () =>
           verifyTruepicWebhook({
             url,
+            // @ts-expect-error JavaScript callers can pass anything.
             secret: undefined,
             header,
             body,
@@ -494,6 +495,7 @@ describe('verifyTruepicWebhook', () => {
         () =>
           verifyTruepicWebhook({
             url,
+            // @ts-expect-error JavaScript callers can pass anything.
             secret: 1698259719,
             header,
             body,

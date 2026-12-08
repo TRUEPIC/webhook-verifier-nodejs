@@ -33,6 +33,9 @@ as possible.
 npm install @truepic/webhook-verifier
 ```
 
+Node.js 22.13 or newer is required. TypeScript types are included and need
+TypeScript 5.3 or newer.
+
 ## Usage
 
 The `@truepic/webhook-verifier` module exports a default function that should be
@@ -160,8 +163,13 @@ app.post('/truepic/webhook', async (request) => {
 
 ### Prerequisites
 
-The only prerequisite is a compatible version of Node.js (see `engines.node` in
-[`package.json`](package.json)).
+The only prerequisite is the version of Node.js in [`.nvmrc`](.nvmrc), which is
+newer than the minimum the published package supports (`engines.node` in
+[`package.json`](package.json)). With [nvm](https://github.com/nvm-sh/nvm):
+
+```bash
+nvm install
+```
 
 ### Dependencies
 
@@ -190,14 +198,22 @@ change:
 npm test -- --watch
 ```
 
-### Docs
+### Build
 
-[JSDoc](https://jsdoc.app/) is used to document the code.
+[TypeScript](https://www.typescriptlang.org/) compiles `src` to the
+(git-ignored) `dist` directory, which is what gets published. Node.js runs the
+TypeScript source directly for tests, so there's no need to build first.
 
-To generate the docs as HTML to the (git-ignored) `docs` directory:
+To build:
 
 ```bash
-npm run docs
+npm run build
+```
+
+To type-check, including the compile-time type tests in `src/main.test-d.ts`:
+
+```bash
+npm run typecheck
 ```
 
 ### Code Style & Linting
